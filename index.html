@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>나라장터 종합쇼핑몰 가구 공공조달 매출 분석 & 품목 통합 대시보드</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand-section">
+        <div class="brand-logo">매출</div>
+        <div class="brand-title-wrap">
+          <div class="brand-title">
+            나라장터 종합쇼핑몰 가구 공공조달 매출 & 품목 통합 대시보드
+            <span class="badge-tag badge-source">조달데이터허브 공식 실적 연계</span>
+            <span class="badge-tag badge-local">100% 로컬 PC 연산</span>
+          </div>
+          <span class="brand-sub">2024년 ~ 현재(2026.11) 가구업체별 납품요구 매출 실적 및 547개사 등록물품(30.7만건) 전수 분석</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="exportCsvBtn" class="btn" title="현재 선택된 데이터 목록을 CSV로 저장합니다.">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          CSV 내보내기
+        </button>
+        <button id="themeToggleBtn" class="btn btn-icon" title="다크/라이트 모드 전환">
+          <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="app-main">
+    <!-- View Switcher Tabs -->
+    <nav class="view-tabs">
+      <button class="tab-btn active" id="tabSalesBtn" data-tab="sales">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        조달 매출 종합 현황 (2024~현재)
+      </button>
+      <button class="tab-btn" id="tabCompanyBtn" data-tab="company">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M9 8h1"/><path d="M9 12h1"/><path d="M9 16h1"/><path d="M14 8h1"/><path d="M14 12h1"/><path d="M14 16h1"/><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"/></svg>
+        가구업체별 매출 랭킹 & 실적 비교
+      </button>
+      <button class="tab-btn" id="tabExplorerBtn" data-tab="explorer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        쇼핑몰 등록 품목 실시간 탐색 (<span id="tabCountBadge">16,776</span>건)
+      </button>
+    </nav>
+
+    <!-- TAB 1: 조달 매출 종합 현황 (2024 ~ 현재) -->
+    <div id="salesSection">
+      <!-- Top KPI Summary Cards -->
+      <section class="kpi-grid">
+        <div class="kpi-card" style="--card-accent: #2563eb;">
+          <div class="kpi-header">
+            <span class="kpi-title">3개년 총 누적 조달 매출</span>
+            <div class="kpi-icon" style="background: rgba(37, 99, 235, 0.1); color: #2563eb;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+          </div>
+          <div class="kpi-value" id="kpiTotalRevenue">4조 4,125억 원</div>
+          <div class="kpi-subtext">2024년 ~ 2026년 11월 누적 납품요구액</div>
+        </div>
+
+        <div class="kpi-card" style="--card-accent: #10b981;">
+          <div class="kpi-header">
+            <span class="kpi-title">2026년 현재(1~11월) 매출</span>
+            <div class="kpi-icon" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            </div>
+          </div>
+          <div class="kpi-value" id="kpi2026Revenue">1조 3,952억 원</div>
+          <div class="kpi-subtext">납품요구 176,400건 (연말 피크 진행중)</div>
+        </div>
+
+        <div class="kpi-card" style="--card-accent: #0d9488;">
+          <div class="kpi-header">
+            <span class="kpi-title">2025년 연간 조달 매출</span>
+            <div class="kpi-icon" style="background: rgba(13, 148, 136, 0.1); color: #0d9488;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+          </div>
+          <div class="kpi-value" id="kpi2025Revenue">1조 5,348억 원</div>
+          <div class="kpi-subtext">전년 대비 +3.5% 성장 (납품요구 19.2만건)</div>
+        </div>
+
+        <div class="kpi-card" style="--card-accent: #f59e0b;">
+          <div class="kpi-header">
+            <span class="kpi-title">2024년 연간 조달 매출</span>
+            <div class="kpi-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+          </div>
+          <div class="kpi-value" id="kpi2024Revenue">1조 4,825억 원</div>
+          <div class="kpi-subtext">납품요구 184,520건 (총 245만점 공급)</div>
+        </div>
+
+        <div class="kpi-card" style="--card-accent: #8b5cf6;">
+          <div class="kpi-header">
+            <span class="kpi-title">다수공급자(MAS) 매출 비중</span>
+            <div class="kpi-icon" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+          </div>
+          <div class="kpi-value" id="kpiMasShare">93.9%</div>
+          <div class="kpi-subtext">약 4조 1,433억 원 (일반계약 2,692억 원)</div>
+        </div>
+
+        <div class="kpi-card" style="--card-accent: #ec4899;">
+          <div class="kpi-header">
+            <span class="kpi-title">매출 1위 카테고리</span>
+            <div class="kpi-icon" style="background: rgba(236, 72, 153, 0.1); color: #ec4899;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </div>
+          </div>
+          <div class="kpi-value" id="kpiTopCatSales">사무용가구</div>
+          <div class="kpi-subtext">3개년 누적 1조 6,325억 원 (비중 37.0%)</div>
+        </div>
+      </section>
+
+      <!-- Monthly Sales Trend Chart (Full Width) -->
+      <section class="card" style="margin-top: 1.25rem;">
+        <div class="card-header">
+          <div class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            조달데이터허브 2024.01 ~ 2026.11 월별 조달 매출 추이
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.8rem;">
+            <span class="badge badge-good" style="font-size: 0.75rem;">피크시즌: 2월(신학기), 8월(여름방학), 12월(회계연도말)</span>
+            <span class="kpi-subtext">단위: 억 원</span>
+          </div>
+        </div>
+        <div class="chart-container large">
+          <canvas id="chartMonthlyTrend"></canvas>
+        </div>
+      </section>
+
+      <!-- 4-Charts Grid -->
+      <section class="charts-grid" style="margin-top: 1.25rem;">
+        <!-- Chart 1: 연도별 총 매출 비교 -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              연도별 총 조달 매출액 비교 (2024 vs 2025 vs 2026)
+            </div>
+            <span class="kpi-subtext">단위: 조 원</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="chartYearlySales"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 2: 카테고리별 매출 비중 -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+              중분류 카테고리별 매출 비중
+            </div>
+            <span class="kpi-subtext">조달 가구 4대 부문</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="chartCategorySales"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 3: 주요 수요기관군별 조달 매출 비중 -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              주요 수요기관군별 매출 비중 (공공 구매처)
+            </div>
+            <span class="kpi-subtext">교육청/학교, 지자체, 공기업 등</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="chartAgencySales"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 4: 상위 10대 가구업체 조달 매출 규모 -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+              상위 10대 가구업체 조달 누적 매출 비교
+            </div>
+            <span class="kpi-subtext">조달데이터허브 납품실적 기준</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="chartTopComps"></canvas>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 2: 가구업체별 매출 랭킹 & 실적 비교 -->
+    <div id="companySection" style="display: none;">
+      <!-- Filter Card -->
+      <section class="filter-card">
+        <div class="search-row">
+          <div class="search-input-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="companySearchInput" class="search-input" placeholder="업체명, 대표지역, 주력품목, 주요납품처, 사업자번호 실시간 검색...">
+          </div>
+          <button id="companySearchClearBtn" class="btn" title="검색어 초기화">지우기</button>
+        </div>
+
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.8rem; border-top: 1px solid var(--border-subtle); padding-top: 0.75rem;">
+          <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+            <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted);">정렬 기준 연도:</span>
+            <div class="chip-group" id="salesYearChips">
+              <button class="chip active" data-year="totalSales">3개년 누적 매출</button>
+              <button class="chip" data-year="sales2026">2026년 현재(누적)</button>
+              <button class="chip" data-year="sales2025">2025년 연간</button>
+              <button class="chip" data-year="sales2024">2024년 연간</button>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 0.6rem;">
+            <span style="font-size: 0.8rem; color: var(--text-muted);">기업구분:</span>
+            <select id="companyTypeSelect" class="filter-select" style="padding: 0.35rem 0.6rem;">
+              <option value="">전체 기업구분</option>
+              <option value="중소기업">중소기업</option>
+              <option value="소기업">소기업</option>
+              <option value="대기업">대기업/중견</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Revenue Table Card -->
+      <section class="table-card" style="margin-top: 1.25rem;">
+        <div class="table-toolbar">
+          <div class="table-stats" id="companyTableStats">
+            조회된 가구업체: <strong>0</strong> 개사 (행 클릭 시 상세 매출 프로필 팝업)
+          </div>
+          <div>
+            <span class="badge badge-source" style="font-size: 0.75rem;">조달청 납품요구 통계</span>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 50px;">순위</th>
+                <th>가구업체명</th>
+                <th>소재지</th>
+                <th>기업구분</th>
+                <th class="text-right" data-csort="sales2024">2024년 매출 ↕</th>
+                <th class="text-right" data-csort="sales2025">2025년 매출 ↕</th>
+                <th class="text-right" data-csort="sales2026">2026년(현재) ↕</th>
+                <th class="text-right" data-csort="totalSales" style="color: var(--primary);">총 누적매출 ↕</th>
+                <th class="text-center" data-csort="growthRate">성장률('24→'25) ↕</th>
+                <th>주력 납품품목</th>
+                <th>주요 납품처</th>
+              </tr>
+            </thead>
+            <tbody id="companyRevenueTableBody">
+              <!-- Dynamically populated via app.js -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 3: 쇼핑몰 등록 품목 실시간 탐색 -->
+    <div id="explorerSection" style="display: none;">
+      <!-- Filter Controls Card -->
+      <section class="filter-card">
+        <div class="search-row">
+          <div class="search-input-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" class="search-input" placeholder="업체명, 세부품명, 품목명, 규격, 사업자번호 실시간 검색...">
+          </div>
+          <button id="searchClearBtn" class="btn" title="검색어 초기화">지우기</button>
+          <button id="resetFiltersBtn" class="btn btn-primary" title="모든 조건 초기화">필터 초기화</button>
+        </div>
+
+        <div class="filter-grid">
+          <!-- 카테고리 -->
+          <div class="filter-group">
+            <label class="filter-label" for="filterCategory">중분류 카테고리</label>
+            <select id="filterCategory" class="filter-select">
+              <option value="">전체 카테고리</option>
+            </select>
+          </div>
+
+          <!-- 세부품명 -->
+          <div class="filter-group">
+            <label class="filter-label" for="filterSubItem">세부품명</label>
+            <select id="filterSubItem" class="filter-select">
+              <option value="">전체 세부품명</option>
+            </select>
+          </div>
+
+          <!-- 업체명 -->
+          <div class="filter-group">
+            <label class="filter-label" for="filterCompany">가구업체</label>
+            <select id="filterCompany" class="filter-select">
+              <option value="">전체 업체 (547개사)</option>
+            </select>
+          </div>
+
+          <!-- 지역 (시도) -->
+          <div class="filter-group">
+            <label class="filter-label" for="filterRegion">업체 소재 시·도</label>
+            <select id="filterRegion" class="filter-select">
+              <option value="">전체 지역</option>
+            </select>
+          </div>
+
+          <!-- 가격대 -->
+          <div class="filter-group">
+            <label class="filter-label" for="filterPrice">단가 범위</label>
+            <select id="filterPrice" class="filter-select">
+              <option value="">전체 가격대</option>
+              <option value="0-100000">10만원 이하</option>
+              <option value="100000-300000">10만 ~ 30만원</option>
+              <option value="300000-500000">30만 ~ 50만원</option>
+              <option value="500000-1000000">50만 ~ 100만원</option>
+              <option value="1000000-2000000">100만 ~ 200만원</option>
+              <option value="2000000-999999999">200만원 이상</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Fast Filter Chips -->
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; border-top: 1px solid var(--border-subtle); padding-top: 0.65rem;">
+          <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted);">MAS 여부:</span>
+            <div class="chip-group" id="masChips">
+              <button class="chip active" data-mas="">전체</button>
+              <button class="chip" data-mas="Y">MAS 계약</button>
+              <button class="chip" data-mas="N">일반 계약</button>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <label style="font-size: 0.8rem; display: flex; align-items: center; gap: 0.4rem; cursor: pointer;">
+              <input type="checkbox" id="goodProductCheck">
+              <span>우수조달제품만 보기</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Data Table Card -->
+      <section class="table-card" style="margin-top: 1.25rem;">
+        <div class="table-toolbar">
+          <div class="table-stats" id="tableStats">
+            검색 결과: <strong>0</strong> 건
+          </div>
+          <div class="table-controls" style="display: flex; align-items: center; gap: 0.6rem;">
+            <label for="pageSizeSelect" style="font-size: 0.8rem; color: var(--text-muted);">표시 개수:</label>
+            <select id="pageSizeSelect" class="filter-select" style="padding: 0.35rem 0.6rem;">
+              <option value="15">15개씩</option>
+              <option value="30" selected>30개씩</option>
+              <option value="50">50개씩</option>
+              <option value="100">100개씩</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 50px;">번호</th>
+                <th data-sort="cat">카테고리 ↕</th>
+                <th data-sort="sub">세부품명 ↕</th>
+                <th data-sort="name">품목명 및 규격 ↕</th>
+                <th data-sort="price" class="text-right">단가 ↕</th>
+                <th style="width: 55px;" class="text-center">단위</th>
+                <th style="width: 75px;" class="text-center" data-sort="mas">MAS ↕</th>
+                <th data-sort="comp">가구업체명 ↕</th>
+                <th data-sort="reg">업체소재지 ↕</th>
+                <th>인증정보</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <!-- Dynamically populated via app.js -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination-container">
+          <div style="font-size: 0.8rem; color: var(--text-muted);" id="pageInfoText">
+            1 / 1 페이지
+          </div>
+          <div class="pagination-pages" id="paginationControls">
+            <!-- Injected via JavaScript -->
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Company Revenue Profile Modal Dialog -->
+  <div class="modal-overlay" id="companyModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <div class="modal-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M9 8h1"/><path d="M9 12h1"/><path d="M9 16h1"/><path d="M14 8h1"/><path d="M14 12h1"/><path d="M14 16h1"/><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"/></svg>
+          <span id="compModalTitle">가구업체 공공조달 매출 프로필</span>
+        </div>
+        <button class="btn btn-icon" id="companyModalCloseBtn" title="닫기">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="companyModalBody">
+        <!-- Injected via app.js -->
+      </div>
+      <div class="modal-footer">
+        <button id="viewCompProductsBtn" class="btn btn-primary">이 업체의 쇼핑몰 등록 품목 조회</button>
+        <button id="companyModalCloseFooterBtn" class="btn">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Detail Modal Dialog -->
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <div class="modal-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          쇼핑몰 가구 품목 상세정보
+        </div>
+        <button class="btn btn-icon" id="modalCloseBtn" title="닫기">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBodyContent">
+        <!-- Injected via app.js -->
+      </div>
+      <div class="modal-footer">
+        <button id="copyDetailBtn" class="btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          품목정보 복사
+        </button>
+        <button id="modalCloseFooterBtn" class="btn btn-primary">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
